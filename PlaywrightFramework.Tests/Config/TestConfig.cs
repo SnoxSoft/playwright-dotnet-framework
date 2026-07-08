@@ -1,20 +1,36 @@
+using Microsoft.Extensions.Configuration;
+
 namespace PlaywrightFramework.Tests.Config;
 
 /// <summary>
-/// Central, read-only access to test configuration.
-/// Values come from environment variables (so CI and local runs can differ)
-/// with sensible defaults for the public SauceDemo target.
+/// Builds the layered test configuration once and exposes it as strongly-typed settings.
+/// Sources, in increasing precedence:
+///   appsettings.json → appsettings.{TEST_ENV}.json → appsettings.local.json (git-ignored)
+///   → User Secrets → environment variables.
+/// Secrets therefore never need to live in a committed file.
 /// </summary>
 public static class TestConfig
 {
-    public static string BaseUrl =>
-        Environment.GetEnvironmentVariable("BASE_URL") ?? "https://www.saucedemo.com";
+    public static TestSettings Settings { get; } = Load();
 
-    // SauceDemo publishes these credentials openly on its login page,
-    // so they are safe defaults. Real projects would inject secrets via CI.
-    public static string StandardUser =>
-        Environment.GetEnvironmentVariable("SAUCE_USER") ?? "standard_user";
+    private static TestSettings Load()
+    {
+        var builder = new ConfigurationBuilder()
+            .SetBasePath(AppContext.BaseDirectory)
+            .AddJsonFile("appsettings.json", optional: false);
 
-    public static string Password =>
-        Environment.GetEnvironmentVariable("SAUCE_PASSWORD") ?? "secret_sauce";
+        var environment = Environment.GetEnvironmentVariable("TEST_ENV");
+        if (!string.IsNullOrWhiteSpace(environment))
+            builder.AddJsonFile($"appsettings.{environment}.json", optional: true);
+
+        builder
+            .AddJsonFile("appsettings.local.json", optional: true)          // git-ignored local secrets
+            .AddUserSecrets(typeof(TestConfig).Assembly, optional: true)
+            .AddEnvironmentVariables();                                     // e.g. TestSettings__Password in CI
+
+        var settings = new TestSettings();
+        builder.Build().GetSection("TestSettings").Bind(settings);
+        settings.Validate();
+        return settings;
+    }
 }

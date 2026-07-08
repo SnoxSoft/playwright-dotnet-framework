@@ -11,10 +11,9 @@ namespace PlaywrightFramework.Tests.Fixtures;
 /// </summary>
 public abstract class BaseTest : PageTest
 {
-    // Applied to the BrowserContext of every test in every derived class.
     public override BrowserNewContextOptions ContextOptions() => new()
     {
-        BaseURL = TestConfig.BaseUrl,          // lets pages navigate with relative paths ("/")
+        BaseURL = TestConfig.Settings.BaseUrl,   // lets pages navigate with relative paths ("/")
         ViewportSize = new() { Width = 1280, Height = 800 },
         Locale = "en-US",
     };

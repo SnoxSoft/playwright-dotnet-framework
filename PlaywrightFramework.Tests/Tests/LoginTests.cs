@@ -12,11 +12,11 @@ public class LoginTests : BaseTest
     {
         var login = new LoginPage(Page);
         await login.GotoAsync();
-        await login.LoginAsync(TestConfig.StandardUser, TestConfig.Password);
+        await login.LoginAsync(TestConfig.Settings.StandardUser, TestConfig.Settings.Password);
 
         var inventory = new InventoryPage(Page);
         await Expect(inventory.Title).ToHaveTextAsync("Products");
-        await Expect(Page).ToHaveURLAsync($"{TestConfig.BaseUrl}/inventory.html");
+        await Expect(Page).ToHaveURLAsync($"{TestConfig.Settings.BaseUrl}/inventory.html");
     }
 
     [TestMethod]
@@ -24,7 +24,7 @@ public class LoginTests : BaseTest
     {
         var login = new LoginPage(Page);
         await login.GotoAsync();
-        await login.LoginAsync("locked_out_user", TestConfig.Password);
+        await login.LoginAsync("locked_out_user", TestConfig.Settings.Password);
 
         await Expect(login.ErrorMessage).ToContainTextAsync("locked out");
     }
