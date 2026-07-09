@@ -1,0 +1,20 @@
+# Normalize line endings. Git stores text as LF in the repo and checks it out as
+# LF everywhere, so the same file never differs just because of the author's OS.
+* text=auto eol=lf
+
+# Windows-native scripts must stay CRLF to run correctly.
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Nicer C#-aware hunk headers in diffs.
+*.cs text diff=csharp
+
+# Binary files: never apply line-ending conversion.
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.ico  binary
+*.dll  binary
+*.exe  binary

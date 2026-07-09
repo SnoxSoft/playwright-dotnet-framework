@@ -5,15 +5,34 @@
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <!-- Keep tool/test output in English regardless of OS display language. -->
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <UserSecretsId>8b53a7cf-b559-451f-8241-6e4a0f252d71</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- Classic VSTest stack: works with `dotnet test`, Rider/VS Test Explorer, and CI.
+         Pinned to MSTest 3.x on purpose — MSTest 4.x is Microsoft.Testing.Platform-only. -->
+    <PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="10.0.9" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="10.0.9" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.9" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.UserSecrets" Version="10.0.9" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.13.0" />
+    <PackageReference Include="MSTest.TestAdapter" Version="3.6.4" />
+    <PackageReference Include="MSTest.TestFramework" Version="3.6.4" />
     <PackageReference Include="Microsoft.Playwright.MSTest" Version="1.61.0" />
-    <PackageReference Include="MSTest" Version="4.0.2" />
   </ItemGroup>
 
   <ItemGroup>
     <Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Copy config next to the test assembly so the loader finds it at runtime.
+         appsettings.local.json is git-ignored; the Update no-ops when it is absent (e.g. CI). -->
+    <None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="appsettings.local.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

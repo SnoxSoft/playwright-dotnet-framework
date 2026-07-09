@@ -488,3 +488,6 @@ $RECYCLE.BIN/
 # Playwright artifacts
 playwright-report/
 test-results/
+
+# Local config holding secrets — never commit (copy from appsettings.local.json.example)
+appsettings.local.json

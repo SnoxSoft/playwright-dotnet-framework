@@ -1,0 +1,6 @@
+{
+  "_comment": "Copy this file to appsettings.local.json (git-ignored) and set the password. For SauceDemo the password is public: secret_sauce. In a real project this value would come from User Secrets or CI secrets instead.",
+  "TestSettings": {
+    "Password": "your-password-here"
+  }
+}
